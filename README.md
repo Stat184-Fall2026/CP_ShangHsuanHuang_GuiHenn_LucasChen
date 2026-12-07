@@ -1,4 +1,4 @@
-#Exploring Household Travel Behavior in the United States: An Analysis of the 2022 NHTS Data
+# Exploring Household Travel Behavior in the United States: An Analysis of the 2022 NHTS Data
 
 This project explores household travel behavior in the United States using data from the 2022 National Household Travel Survey (NHTS). We aim to understand how different demographic, economic, and transportation factors are related to people's travel choices.
 
