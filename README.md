@@ -103,6 +103,6 @@ apa7.csl and MLA9.csl: Citation style files.
 ## Authors
 Shang Hsuan Huang (sfh5800@psu.edu)
 
-Gui Henn 
+Gui Henn (gvh5332@psu.edu)
 
 Lucas Chen
