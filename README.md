@@ -4,7 +4,7 @@ This project explores household travel behavior in the United States using data 
 
 ## Overview
 
-Our team is interested in understanding how transportation behavior differs across households in the United States. We will explore different attributes, including household income, race, vehicle ownership, travel distance, and transportation mode.
+Our team is interested in understanding how transportation behavior differs across households in the United States. We will explore different attributes, including household income, race, educational background, vehicle ownership, travel distance, and transportation mode.
 
 Each team member will focus on a different research question and create statistical tables and data visualizations. Through this project, we also want to improve our skills in data ingestion, data wrangling, statistical analysis, data visualization, reproducibility, and teamwork using RStudio, Quarto, and GitHub.
 
