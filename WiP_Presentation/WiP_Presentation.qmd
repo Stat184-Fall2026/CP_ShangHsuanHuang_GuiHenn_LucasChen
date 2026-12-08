@@ -1,10 +1,10 @@
 ---
-title: "Your Title"
+title: "Exploring Household Travel Behavior in the United States"
 subtitle: "A Work-in-Progress Presentation"
 authors:
-  - "Author 1"
-  - "Author 2"
-  - "Author 3"
+  - "Shang Hsuan Huang"
+  - "Gui Henn"
+  - "Lucas Chen"
 format: 
   revealjs:
     embed-resources: true
@@ -12,46 +12,251 @@ format:
     transition: fade
 ---
 
-<!-- You can customize the revealjs options. I've attempted to highlight some of the keywords to help you. Check out the Reveal JS Quarto guide for more details, options, and examples: https://quarto.org/docs/presentations/revealjs/ Delete this comment when you're finished with it. -->
-
 ## Context
 
-Provide some information about your context and data here.
+**Why we chose this topic**
+
+- Transportation is essential in everyday life.
+- People have different travel needs and choices.
+- We want to understand how different factors relate to travel behavior.
+
+**Data Source:** 2022 National Household Travel Survey (NHTS).
 
 ## An Insight
 
-Give an insight your group has developed about the data and context as a result of your work.
+### Interesting Insight
 
-Here is an example of a plot on the slide.
 ```{r}
-#| label: fig-test
-#| fig-cap: "Example Plot"
+#| label: fig-transportation-race
+#| fig-cap: "Transportation Mode by Race"
 #| fig-alt: !expr get_alt_text(get_last_plot())
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-width: 12
+#| fig-height: 6
+#| out-width: "90%"
 
-library(ggplot2)
-data(diamonds)
+library(tidyverse)
+
+# Data Ingestion
+trips <- read_csv(
+  "~/Desktop/State 184/Final Project/tripv2pub.csv"
+)
+
+# Data Wrangling
+travel_data <- trips |>
+  mutate(
+    R_RACE = as.integer(R_RACE),
+    TRIPMODE = as.integer(TRIPMODE),
+    Race = factor(
+      R_RACE,
+      levels = c(1, 2, 3, 4, 5, 6, 97),
+      labels = c(
+        "White",
+        "Black or African American",
+        "Asian",
+        "American Indian / Alaska Native",
+        "Native Hawaiian / Pacific Islander",
+        "Multiple races",
+        "Other race"
+      )
+    ),
+    Mode = factor(
+      TRIPMODE,
+      levels = 1:7,
+      labels = c(
+        "Driver",
+        "Passenger",
+        "Public Transit",
+        "School Bus",
+        "Walking",
+        "Biking",
+        "Other"
+      )
+    )
+  ) |>
+  filter(
+    !is.na(Race),
+    !is.na(Mode)
+  )
+
+# Statistical Summaries
+travel_summary <- travel_data |>
+  group_by(Race, Mode) |>
+  summarise(
+    Trips = n(),
+    .groups = "drop"
+  ) |>
+  group_by(Race) |>
+  mutate(
+    TotalTrips = sum(Trips),
+    Percentage = Trips / TotalTrips * 100
+  ) |>
+  ungroup()
+
+# Arrange Racial Groups
+travel_summary <- travel_summary |>
+  mutate(
+    Race = factor(
+      Race,
+      levels = rev(c(
+        "White",
+        "Black or African American",
+        "Asian",
+        "American Indian / Alaska Native",
+        "Native Hawaiian / Pacific Islander",
+        "Multiple races",
+        "Other race"
+      ))
+    )
+  )
+
+# Sample Size Labels
+n_labels <- travel_summary |>
+  distinct(Race, TotalTrips)
+
+# Data Visualization
 ggplot(
-  data = diamonds,
-  mapping = aes(x = clarity, y = price)
+  data = travel_summary,
+  mapping = aes(
+    x = Percentage,
+    y = Race,
+    fill = Mode
+  )
 ) +
-  geom_boxplot() +
-  labs(
-    x = "Clarity",
-    y = "Price (USD)",
-    alt = "Side-by-side box plots of diamond price by clarity classification."
+  geom_col(
+    width = 0.62,
+    position = position_stack(reverse = TRUE)
   ) +
-  theme_bw()
+  geom_text(
+    aes(
+      label = ifelse(
+        Percentage >= 10,
+        paste0(round(Percentage, 1), "%"),
+        ""
+      )
+    ),
+    position = position_stack(
+      vjust = 0.5,
+      reverse = TRUE
+    ),
+    color = "white",
+    size = 3.5
+  ) +
+  geom_text(
+    data = n_labels,
+    aes(
+      x = 102,
+      y = Race,
+      label = paste0(
+        "n = ",
+        scales::comma(TotalTrips)
+      )
+    ),
+    inherit.aes = FALSE,
+    color = "white",
+    hjust = 0,
+    size = 3
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Driver" = "#4F81BD",
+      "Passenger" = "#8DB9DC",
+      "Public Transit" = "#ED7D31",
+      "School Bus" = "#B13A84",
+      "Walking" = "#2F9639",
+      "Biking" = "#CDBB3F",
+      "Other" = "#9E9E9E"
+    )
+  ) +
+  scale_x_continuous(
+    breaks = c(0, 25, 50, 75, 100),
+    labels = function(x) paste0(x, "%"),
+    limits = c(0, 120),
+    expand = c(0, 0)
+  ) +
+  labs(
+    title = "Transportation Mode by Race",
+    subtitle = paste(
+      "2022 NHTS |",
+      scales::comma(sum(travel_summary$Trips)),
+      "trip records"
+    ),
+    x = "Percentage of Recorded Trips",
+    y = NULL,
+    fill = NULL,
+    caption = "Source: 2022 NHTS | Unweighted trip records",
+    alt = paste(
+      "Horizontal stacked bar chart comparing",
+      "seven transportation modes across seven",
+      "racial groups. Driving accounts for the",
+      "largest share of recorded trips in every group."
+    )
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.background = element_rect(
+      fill = "#1F1F1F", color = NA
+    ),
+    panel.background = element_rect(
+      fill = "#1F1F1F", color = NA
+    ),
+    legend.background = element_rect(
+      fill = "#1F1F1F", color = NA
+    ),
+    legend.key = element_rect(
+      fill = "#1F1F1F", color = NA
+    ),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_line(
+      color = "#444444"
+    ),
+    axis.text = element_text(color = "white"),
+    axis.title = element_text(color = "white"),
+    plot.title = element_text(
+      color = "white",
+      face = "bold",
+      size = 16
+    ),
+    plot.subtitle = element_text(
+      color = "#D9D9D9",
+      size = 11
+    ),
+    legend.text = element_text(color = "white"),
+    plot.caption = element_text(
+      color = "#D9D9D9",
+      hjust = 0
+    ),
+    axis.ticks = element_blank(),
+    legend.position = "top",
+    legend.direction = "horizontal",
+    plot.margin = margin(15, 15, 15, 15)
+  )
 
 ```
 
 ## Additional Insight
 
-You may have additional insights but don't go crazy. Remember you only have ~5 minutes.
+**Daily Mileage vs. Household Income**
+
+- Does household income relate to daily travel distance?
+- Potential graph: Scatter plot.
+
+**Educational attainment vs transportation mode**
+
+- How does educational attainment relate to transportation mode choice?
+- Potential graph: Stacked Bar Chart, Dodged Bar Chartm Faceted Bar Char, Heatmap
 
 ## Current Challenge
 
-Describe a current challenge you're wrestling with and would like to hear some ideas from your peers about how to tackle.
+- Unequal sample sizes across racial groups.
+- Understanding and applying survey weights.
 
 ## References
 
-This is where you can put reference information for where you got your data. You do not need to spend any of your presentation time on this slide. If you cited any other published work in your presentation, include those references here as well.
+Federal Highway Administration. (2022). *2022 NextGen National Household Travel Survey Core Data*. U.S. Department of Transportation, Washington, DC.
+
+- https://nhts.ornl.gov/downloads
+- https://nhts.ornl.gov/documentation
