@@ -72,3 +72,24 @@ travel_summary |>
     digits = 2,
     caption = "Weighted Transportation Mode by Race (%)"
   )
+
+# Data Visualization
+ggplot(
+  travel_summary,
+  aes(x = Race, y = Percentage, fill = Race)
+) +
+  geom_col() +
+  facet_wrap(~ Mode, scales = "free_y") +
+  labs(
+    title = "Transportation Mode by Race",
+    subtitle = "2022 National Household Travel Survey",
+    x = NULL,
+    y = "Weighted Percentage (%)",
+    caption = "Source: 2022 NHTS Trip Data"
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    legend.position = "bottom"
+  )
