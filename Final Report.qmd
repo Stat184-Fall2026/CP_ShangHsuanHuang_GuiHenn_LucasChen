@@ -1,0 +1,521 @@
+
+---
+title: "Exploring Household Travel Behavior in the United States"
+subtitle: "An Analysis of the 2022 NHTS Data"
+author:
+  - Shang Hsuan Huang
+  - Gui Henn
+  - Lucas Chen
+format:
+  pdf:
+    toc: true
+    number-sections: true
+    code-appendix: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+
+```{r}
+#| label: setup
+#| include: false
+
+# Writer: Shang Hsuan Huang
+# Reviewer: Pending
+# Style Guide: https://style.tidyverse.org/
+
+library(tidyverse)
+library(knitr)
+
+trips <- read_csv("data/tripv2pub.csv.gz")
+
+travel_data <- trips |>
+  select(R_RACE, TRIPMODE, WTTRDFIN) |>
+  mutate(
+    R_RACE = as.integer(R_RACE),
+    TRIPMODE = as.integer(TRIPMODE),
+    Race = factor(
+      R_RACE,
+      levels = c(1, 2, 3, 4, 5, 6, 97),
+      labels = c(
+        "White",
+        "Black or African American",
+        "Asian",
+        "American Indian / Alaska Native",
+        "Native Hawaiian / Pacific Islander",
+        "Multiple races",
+        "Other race"
+      )
+    ),
+    Mode = factor(
+      TRIPMODE,
+      levels = 1:7,
+      labels = c(
+        "Driver",
+        "Passenger",
+        "Public Transit",
+        "School Bus",
+        "Walking",
+        "Biking",
+        "Other"
+      )
+    )
+  ) |>
+  filter(
+    !is.na(Race),
+    !is.na(Mode),
+    !is.na(WTTRDFIN),
+    WTTRDFIN > 0
+  )
+
+travel_summary <- travel_data |>
+  group_by(Race, Mode) |>
+  summarise(
+    Trips = n(),
+    Weighted_Trips = sum(WTTRDFIN),
+    .groups = "drop"
+  ) |>
+  group_by(Race) |>
+  mutate(
+    Percentage = Weighted_Trips / sum(Weighted_Trips) * 100
+  ) |>
+  ungroup()
+
+travel_plot <- ggplot(
+  travel_summary,
+  aes(x = Race, y = Percentage, fill = Race)
+) +
+  geom_col() +
+  facet_wrap(~ Mode, scales = "free_y") +
+  labs(
+    title = "Transportation Mode by Race",
+    subtitle = "2022 National Household Travel Survey",
+    x = NULL,
+    y = "Weighted Percentage (%)",
+    caption = "Source: 2022 NHTS Trip Data"
+  ) +
+  theme_classic() +
+theme(
+  axis.text.x = element_blank(),
+  axis.ticks.x = element_blank(),
+  legend.position = "bottom"
+) 
+```
+
+\newpage
+
+# Introduction
+
+Transportation is an important part of everyday life.
+People use different transportation modes to travel
+to work, school, stores, and other destinations.
+
+This project explores household travel behavior in
+the United States using data from the 2022 National
+Household Travel Survey (NHTS).
+
+Our goal is to understand how demographic and
+household characteristics are related to
+transportation choices and travel patterns.
+
+# Data Source and Provenance
+
+The data used in this project comes from the 2022 National Household Travel Survey (NHTS), conducted by the Federal Highway Administration (FHWA) under the U.S. Department of Transportation.
+
+The survey collected data from households across the United States between January 2022 and January 2023. The purpose of the survey was to better understand daily travel behavior and provide information for transportation planning and policy decisions.
+
+Households were randomly selected using residential addresses. Participants reported their travel activities during an assigned 24-hour period. The survey collected information about households, individuals, vehicles, and trips.
+
+For the transportation mode analysis, each observation represents an individual trip.
+
+The original datasets are publicly available at:
+
+<https://nhts.ornl.gov/downloads>
+
+The datasets are stored in the data directory of our GitHub repository in compressed CSV format to support reproducibility.
+
+## FAIR Principles
+
+The datasets are findable and accessible through
+the official NHTS website. The CSV format supports
+interoperability because it can be used with
+different statistical software. Data documentation
+and the original source support data reusability.
+
+## CARE Principles
+
+Our analysis considers the responsible use of
+demographic data. We report group-level results
+instead of identifying individuals.
+
+We recognize that racial groups have different
+sample sizes and that the results should not be
+used to make assumptions about every individual
+within a racial group.
+
+Public access alone does not establish full
+compliance with the CARE Principles.
+
+# Data Description
+
+
+
+## Shang Hsuan Huang
+
+The unit of observation in this analysis is an individual trip recorded in the NHTS trip dataset.
+
+The analysis uses three original variables:
+
+- R_RACE: A categorical variable representing the race of the traveler.
+- TRIPMODE: A categorical variable representing the transportation mode used for a trip.
+- WTTRDFIN: A numerical survey weight used to estimate population-level trip distributions.
+
+Transportation mode and race do not have numerical measurement units.
+
+During data wrangling, I created Race and Mode by converting the original numerical codes into readable category names.
+I also created Trips, Weighted_Trips, and Percentage to summarize the transportation patterns of each racial group. Trips represents the number of recorded trips, while Weighted_Trips represents the estimated number of trips after applying survey weights. Percentage is measured in percent. It represents the weighted percentage of trips using each transportation mode within a racial group.
+
+## Gui Henn
+
+Gui Henn
+
+## Lucas Chen
+
+Lucas Chen
+
+# Methodology
+
+This project uses exploratory data analysis (EDA)
+to identify patterns and relationships in
+transportation behavior.
+
+Unlike confirmatory data analysis (CDA), our
+analysis does not begin with formal hypothesis
+testing. Instead, we use descriptive statistics
+and visualizations to explore the data.
+
+We use R and the tidyverse because these tools
+provide a consistent approach to importing,
+cleaning, summarizing, and visualizing data.
+
+# Transportation Mode by Race
+
+Analysis by Shang Hsuan Huang
+
+The purpose of this analysis is to explore how
+transportation modes differ among racial groups
+in the United States.
+
+Survey weights are used to calculate the
+percentage of trips within each racial group.
+
+## Descriptive Statistics
+
+@tbl-race-mode presents the weighted percentage
+of trips by transportation mode and racial group.
+
+```{r}
+#| label: tbl-race-mode
+#| tbl-cap: "Weighted transportation mode distribution by race (%)."
+
+# Writer: Shang Hsuan Huang
+
+travel_summary |>
+  select(Race, Mode, Percentage) |>
+  pivot_wider(
+    names_from = Mode,
+    values_from = Percentage,
+    values_fill = 0
+  ) |>
+  kable(digits = 2)
+```
+
+The results show that driving is the most common
+transportation mode across all racial groups.
+
+White respondents have the highest weighted
+percentage of driving trips at 64.99%, while
+American Indian and Alaska Native respondents
+have the lowest at 50.37%.
+
+## Data Visualization
+
+@fig-race-mode compares transportation choices
+across the seven racial groups.
+
+```{r}
+#| label: fig-race-mode
+#| fig-cap: "Weighted transportation mode percentages by race in the 2022 NHTS."
+#| fig-alt: "Seven bar charts compare weighted transportation mode percentages across seven racial groups. Driving is the most common mode for every group. Public transit, walking, biking, and school bus use vary across groups. Each panel uses a different vertical scale."
+#| fig-width: 10
+#| fig-height: 8
+#| out-width: "100%"
+
+# Writer: Shang Hsuan Huang
+
+travel_plot
+```
+
+## Interpretation
+
+Black or African American respondents have the
+highest weighted percentage of public transit
+trips at 3.73%, followed by Asian respondents
+at 3.32%.
+
+In comparison, White respondents have a lower
+public transit percentage at 0.98%.
+
+Walking also varies across racial groups.
+Asian respondents have a walking percentage
+of 9.70%, compared to 6.16% among White
+respondents.
+
+Each panel in the figure uses a different
+vertical scale. Therefore, bar heights should
+only be directly compared within the same panel.
+
+Overall, the results suggest that transportation
+patterns differ across racial groups. However,
+other factors, such as household income,
+geographic location, and access to public
+transportation, may also influence these
+differences.
+
+## Limitations
+
+Some racial groups have fewer observations
+than others.
+
+Although survey weights help improve population
+representation, they do not completely solve
+the uncertainty associated with small sample
+sizes.
+
+The analysis is based on trip records rather
+than unique individuals. A single individual
+may contribute more than one trip.
+
+The results show associations rather than
+causal relationships.
+
+# Analysis 2
+
+Analysis by Gui Henn
+
+## Research Question
+
+Gui Henn
+
+## Descriptive Statistics
+
+Gui Henn
+
+## Data Visualization
+
+Gui Henn
+
+## Interpretation
+
+Gui Henn
+
+## Limitations
+
+Gui Henn
+
+# Analysis 3
+
+Analysis by Lucas Chen
+
+## Research Question
+
+Lucas Chen
+
+## Descriptive Statistics
+
+Lucas Chen
+
+## Data Visualization
+
+Lucas Chen
+
+## Interpretation
+
+Lucas Chen
+
+## Limitations
+
+Lucas Chen
+
+# Discussion
+
+not yet
+
+
+Shang Hsuan Huang
+
+Future research could explore how household income, geographic location, and access to public transportation are related to transportation choices. One possible hypothesis is that people living in urban areas are more likely to use public transportation than people living in rural areas.
+
+
+# Conclusion
+
+not yet
+
+# Author Contributions
+
+## Shang Hsuan Huang
+
+- Data curation
+- Formal analysis
+- Software
+- Visualization
+- Writing – original draft
+- Creating QMD file
+
+## Gui Henn
+
+Insert
+
+## Lucas Chen
+
+Insert
+
+# Generative AI Disclosure
+
+Shang Hsuan Huang used Grammarly to check grammar
+and improve sentence clarity.
+
+[Gui Henn: Insert your AI disclosure here.]
+
+[Lucas Chen: Insert your AI disclosure here.]
+
+\newpage
+
+# References
+
+Federal Highway Administration. (2022).
+2022 NextGen National Household Travel Survey Core Data,
+U.S. Department of Transportation, Washington, DC.
+Available online: <https://nhts.ornl.gov>.
+
+\newpage
+
+\appendix
+
+# R Code
+
+## Shang Hsuan Huang
+
+```{r}
+#| echo: true
+#| eval: false
+
+# Lead Writer: Shang Hsuan Huang
+
+library(tidyverse)
+library(knitr)
+
+# Data
+trips <- read_csv("data/tripv2pub.csv.gz")
+
+# Data Wrangling
+travel_data <- trips |>
+  select(R_RACE, TRIPMODE, WTTRDFIN) |>
+  mutate(
+    R_RACE = as.integer(R_RACE),
+    TRIPMODE = as.integer(TRIPMODE),
+    Race = factor(
+      R_RACE,
+      levels = c(1, 2, 3, 4, 5, 6, 97),
+      labels = c(
+        "White",
+        "Black or African American",
+        "Asian",
+        "American Indian / Alaska Native",
+        "Native Hawaiian / Pacific Islander",
+        "Multiple races",
+        "Other race"
+      )
+    ),
+    Mode = factor(
+      TRIPMODE,
+      levels = 1:7,
+      labels = c(
+        "Driver",
+        "Passenger",
+        "Public Transit",
+        "School Bus",
+        "Walking",
+        "Biking",
+        "Other"
+      )
+    )
+  ) |>
+  filter(
+    !is.na(Race),
+    !is.na(Mode),
+    !is.na(WTTRDFIN),
+    WTTRDFIN > 0
+  )
+
+# Weighted Statistics
+travel_summary <- travel_data |>
+  group_by(Race, Mode) |>
+  summarise(
+    Trips = n(),
+    Weighted_Trips = sum(WTTRDFIN),
+    .groups = "drop"
+  ) |>
+  group_by(Race) |>
+  mutate(
+    Percentage = Weighted_Trips / sum(Weighted_Trips) * 100
+  ) |>
+  ungroup()
+
+# Summary Table
+travel_summary |>
+  select(Race, Mode, Percentage) |>
+  pivot_wider(
+    names_from = Mode,
+    values_from = Percentage,
+    values_fill = 0
+  ) |>
+  kable(digits = 2)
+
+# Data Visualization
+travel_plot <- ggplot(
+  travel_summary,
+  aes(x = Race, y = Percentage, fill = Race)
+) +
+  geom_col() +
+  facet_wrap(~ Mode, scales = "free_y") +
+  labs(
+    title = "Transportation Mode by Race",
+    subtitle = "2022 National Household Travel Survey",
+    x = NULL,
+    y = "Weighted Percentage (%)",
+    caption = "Source: 2022 NHTS Trip Data"
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    legend.position = "bottom"
+  )
+
+travel_plot
+```
+
+\newpage
+
+## Gui Henn
+
+Insert your R code
+
+\newpage
+
+## Lucas Chen
+
+Insert your R code
