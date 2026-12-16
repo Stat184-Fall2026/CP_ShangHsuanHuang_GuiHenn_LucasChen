@@ -45,3 +45,30 @@ travel_data <- trips |>
     !is.na(WTTRDFIN),
     WTTRDFIN > 0
   )
+
+# Weighted Statistics
+travel_summary <- travel_data |>
+  group_by(Race, Mode) |>
+  summarise(
+    Trips = n(),
+    Weighted_Trips = sum(WTTRDFIN),
+    .groups = "drop"
+  ) |>
+  group_by(Race) |>
+  mutate(
+    Percentage = Weighted_Trips / sum(Weighted_Trips) * 100
+  ) |>
+  ungroup()
+
+# Summary Table
+travel_summary |>
+  select(Race, Mode, Percentage) |>
+  pivot_wider(
+    names_from = Mode,
+    values_from = Percentage,
+    values_fill = 0
+  ) |>
+  kable(
+    digits = 2,
+    caption = "Weighted Transportation Mode by Race (%)"
+  )
