@@ -830,8 +830,6 @@ travel_plot
 #| echo: true
 #| eval: false
 
-# Lead Writer: Gui Henn
-
 library(tidyverse)
 library(knitr)
 
