@@ -1,4 +1,3 @@
-
 ---
 title: "Exploring Household Travel Behavior in the United States"
 subtitle: "An Analysis of the 2022 NHTS Data"
@@ -15,8 +14,10 @@ execute:
   echo: false
   warning: false
   message: false
+editor: 
+  markdown: 
+    wrap: 72
 ---
-
 
 ```{r}
 #| label: setup
@@ -108,74 +109,86 @@ theme(
 
 # Introduction
 
-Transportation is an important part of everyday life.
-People use different transportation modes to travel
-to work, school, stores, and other destinations.
+Transportation is an important part of everyday life. People use
+different transportation modes to travel to work, school, stores, and
+other destinations.
 
-This project explores household travel behavior in
-the United States using data from the 2022 National
-Household Travel Survey (NHTS).
+This project explores household travel behavior in the United States
+using data from the 2022 National Household Travel Survey (NHTS).
 
-Our goal is to understand how demographic and
-household characteristics are related to
-transportation choices and travel patterns.
+Our goal is to understand how demographic and household characteristics
+are related to transportation choices and travel patterns.
 
 # Data Source and Provenance
 
-The data used in this project comes from the 2022 National Household Travel Survey (NHTS), conducted by the Federal Highway Administration (FHWA) under the U.S. Department of Transportation.
+The data used in this project comes from the 2022 National Household
+Travel Survey (NHTS), conducted by the Federal Highway Administration
+(FHWA) under the U.S. Department of Transportation.
 
-The survey collected data from households across the United States between January 2022 and January 2023. The purpose of the survey was to better understand daily travel behavior and provide information for transportation planning and policy decisions.
+The survey collected data from households across the United States
+between January 2022 and January 2023. The purpose of the survey was to
+better understand daily travel behavior and provide information for
+transportation planning and policy decisions.
 
-Households were randomly selected using residential addresses. Participants reported their travel activities during an assigned 24-hour period. The survey collected information about households, individuals, vehicles, and trips.
+Households were randomly selected using residential addresses.
+Participants reported their travel activities during an assigned 24-hour
+period. The survey collected information about households, individuals,
+vehicles, and trips.
 
-For the transportation mode analysis, each observation represents an individual trip.
+For the transportation mode analysis, each observation represents an
+individual trip.
 
 The original datasets are publicly available at:
 
 <https://nhts.ornl.gov/downloads>
 
-The datasets are stored in the data directory of our GitHub repository in compressed CSV format to support reproducibility.
+The datasets are stored in the data directory of our GitHub repository
+in compressed CSV format to support reproducibility.
 
 ## FAIR Principles
 
-The datasets are findable and accessible through
-the official NHTS website. The CSV format supports
-interoperability because it can be used with
-different statistical software. Data documentation
-and the original source support data reusability.
+The datasets are findable and accessible through the official NHTS
+website. The CSV format supports interoperability because it can be used
+with different statistical software. Data documentation and the original
+source support data reusability.
 
 ## CARE Principles
 
-Our analysis considers the responsible use of
-demographic data. We report group-level results
-instead of identifying individuals.
+Our analysis considers the responsible use of demographic data. We
+report group-level results instead of identifying individuals.
 
-We recognize that racial groups have different
-sample sizes and that the results should not be
-used to make assumptions about every individual
+We recognize that racial groups have different sample sizes and that the
+results should not be used to make assumptions about every individual
 within a racial group.
 
-Public access alone does not establish full
-compliance with the CARE Principles.
+Public access alone does not establish full compliance with the CARE
+Principles.
 
 # Data Description
 
-
-
 ## Shang Hsuan Huang
 
-The unit of observation in this analysis is an individual trip recorded in the NHTS trip dataset.
+The unit of observation in this analysis is an individual trip recorded
+in the NHTS trip dataset.
 
 The analysis uses three original variables:
 
 - R_RACE: A categorical variable representing the race of the traveler.
-- TRIPMODE: A categorical variable representing the transportation mode used for a trip.
-- WTTRDFIN: A numerical survey weight used to estimate population-level trip distributions.
+- TRIPMODE: A categorical variable representing the transportation mode
+  used for a trip.
+- WTTRDFIN: A numerical survey weight used to estimate population-level
+  trip distributions.
 
 Transportation mode and race do not have numerical measurement units.
 
-During data wrangling, I created Race and Mode by converting the original numerical codes into readable category names.
-I also created Trips, Weighted_Trips, and Percentage to summarize the transportation patterns of each racial group. Trips represents the number of recorded trips, while Weighted_Trips represents the estimated number of trips after applying survey weights. Percentage is measured in percent. It represents the weighted percentage of trips using each transportation mode within a racial group.
+During data wrangling, I created Race and Mode by converting the
+original numerical codes into readable category names. I also created
+Trips, Weighted_Trips, and Percentage to summarize the transportation
+patterns of each racial group. Trips represents the number of recorded
+trips, while Weighted_Trips represents the estimated number of trips
+after applying survey weights. Percentage is measured in percent. It
+represents the weighted percentage of trips using each transportation
+mode within a racial group.
 
 ## Gui Henn
 
@@ -183,38 +196,57 @@ Gui Henn
 
 ## Lucas Chen
 
-Lucas Chen
+The unit of observation in this analysis is an individual trip recorded
+in the 2022 NHTS trip dataset.
+
+This analysis uses three original variables:
+
+- HHFAMINC_IMP: A categorical variable representing imputed annual
+  household income across eleven brackets.
+- TRPTRANS: A categorical variable representing the detailed
+  transportation mode used for a trip.
+- WTTRDFIN: A numerical survey weight used to estimate population-level
+  trip distributions.
+
+Household income brackets and transportation modes do not have numerical
+measurement units.
+
+During data wrangling, I created Income & Mode by converting the
+original numeric codes into ordered factors with clear labels, grouping
+detailed mode codes into six broader categories (Personal Vehicle,
+Public Transit / Bus, Walk, Bicycle, Airplane, & Other). I also created
+Trips, Weighted_Trips, and Percentage to summarize trip counts &
+weighted mode shares within each income bracket. Trips is the number of
+sample trips, Weighted_Trips is the sum of survey weights, & Percentage
+is measured in percent, representing each mode's weighted share of trips
+within a given household income bracket.
 
 # Methodology
 
-This project uses exploratory data analysis (EDA)
-to identify patterns and relationships in
-transportation behavior.
+This project uses exploratory data analysis (EDA) to identify patterns
+and relationships in transportation behavior.
 
-Unlike confirmatory data analysis (CDA), our
-analysis does not begin with formal hypothesis
-testing. Instead, we use descriptive statistics
+Unlike confirmatory data analysis (CDA), our analysis does not begin
+with formal hypothesis testing. Instead, we use descriptive statistics
 and visualizations to explore the data.
 
-We use R and the tidyverse because these tools
-provide a consistent approach to importing,
-cleaning, summarizing, and visualizing data.
+We use R and the tidyverse because these tools provide a consistent
+approach to importing, cleaning, summarizing, and visualizing data.
 
 # Transportation Mode by Race
 
 Analysis by Shang Hsuan Huang
 
-The purpose of this analysis is to explore how
-transportation modes differ among racial groups
-in the United States.
+The purpose of this analysis is to explore how transportation modes
+differ among racial groups in the United States.
 
-Survey weights are used to calculate the
-percentage of trips within each racial group.
+Survey weights are used to calculate the percentage of trips within each
+racial group.
 
 ## Descriptive Statistics
 
-@tbl-race-mode presents the weighted percentage
-of trips by transportation mode and racial group.
+@tbl-race-mode presents the weighted percentage of trips by
+transportation mode and racial group.
 
 ```{r}
 #| label: tbl-race-mode
@@ -232,18 +264,17 @@ travel_summary |>
   kable(digits = 2)
 ```
 
-The results show that driving is the most common
-transportation mode across all racial groups.
+The results show that driving is the most common transportation mode
+across all racial groups.
 
-White respondents have the highest weighted
-percentage of driving trips at 64.99%, while
-American Indian and Alaska Native respondents
-have the lowest at 50.37%.
+White respondents have the highest weighted percentage of driving trips
+at 64.99%, while American Indian and Alaska Native respondents have the
+lowest at 50.37%.
 
 ## Data Visualization
 
-@fig-race-mode compares transportation choices
-across the seven racial groups.
+@fig-race-mode compares transportation choices across the seven racial
+groups.
 
 ```{r}
 #| label: fig-race-mode
@@ -260,46 +291,35 @@ travel_plot
 
 ## Interpretation
 
-Black or African American respondents have the
-highest weighted percentage of public transit
-trips at 3.73%, followed by Asian respondents
-at 3.32%.
+Black or African American respondents have the highest weighted
+percentage of public transit trips at 3.73%, followed by Asian
+respondents at 3.32%.
 
-In comparison, White respondents have a lower
-public transit percentage at 0.98%.
+In comparison, White respondents have a lower public transit percentage
+at 0.98%.
 
-Walking also varies across racial groups.
-Asian respondents have a walking percentage
-of 9.70%, compared to 6.16% among White
-respondents.
+Walking also varies across racial groups. Asian respondents have a
+walking percentage of 9.70%, compared to 6.16% among White respondents.
 
-Each panel in the figure uses a different
-vertical scale. Therefore, bar heights should
-only be directly compared within the same panel.
+Each panel in the figure uses a different vertical scale. Therefore, bar
+heights should only be directly compared within the same panel.
 
-Overall, the results suggest that transportation
-patterns differ across racial groups. However,
-other factors, such as household income,
-geographic location, and access to public
-transportation, may also influence these
-differences.
+Overall, the results suggest that transportation patterns differ across
+racial groups. However, other factors, such as household income,
+geographic location, and access to public transportation, may also
+influence these differences.
 
 ## Limitations
 
-Some racial groups have fewer observations
-than others.
+Some racial groups have fewer observations than others.
 
-Although survey weights help improve population
-representation, they do not completely solve
-the uncertainty associated with small sample
-sizes.
+Although survey weights help improve population representation, they do
+not completely solve the uncertainty associated with small sample sizes.
 
-The analysis is based on trip records rather
-than unique individuals. A single individual
-may contribute more than one trip.
+The analysis is based on trip records rather than unique individuals. A
+single individual may contribute more than one trip.
 
-The results show associations rather than
-causal relationships.
+The results show associations rather than causal relationships.
 
 # Analysis 2
 
@@ -325,39 +345,202 @@ Gui Henn
 
 Gui Henn
 
-# Analysis 3
+# Transportation Mode by Household Income
 
 Analysis by Lucas Chen
 
+The purpose of this analysis is to explore how transportation mode
+choices vary across different household income levels in the United
+States using weighted trip estimates from the 2022 NHTS.
+
 ## Research Question
 
-Lucas Chen
+How does a household's annual income level relate to the primary
+transportation modes used for daily travel?
 
 ## Descriptive Statistics
 
-Lucas Chen
+@tbl-income-mode presents the weighted percentage distribution of
+transportation modes across eleven household income brackets.
+
+```{r}
+
+# Writer: Lucas Chen
+# Reviewer: Pending
+# Style Guide: https://style.tidyverse.org/
+
+income_data <- trips |>
+  select(HHFAMINC_IMP, TRPTRANS, WTTRDFIN) |>
+  mutate(
+    HHFAMINC_IMP = as.numeric(HHFAMINC_IMP),
+    TRPTRANS = as.numeric(TRPTRANS),
+    Income = factor(
+      HHFAMINC_IMP,
+      levels = 1:11,
+      labels = c(
+        "<\u00A0$10k", "$10k\u201315k", "$15k\u201325k", "$25k\u201335k", "$35k\u201350k",
+        "$50k\u201375k", "$75k\u2013100k", "$100k\u2013125k", "$125k\u2013150k",
+        "$150k\u2013200k", "$200k+"
+      )
+    ),
+    Mode = case_when(
+      TRPTRANS %in% c(1, 2, 3, 4) ~ "Personal Vehicle",
+      TRPTRANS == 20 ~ "Walk",
+      TRPTRANS == 18 ~ "Bicycle",
+      TRPTRANS %in% c(9, 10, 11, 12, 13, 14, 15) ~ "Public Transit / Bus",
+      TRPTRANS == 16 ~ "Airplane",
+      TRUE ~ "Other"
+    ),
+    Mode = factor(
+      Mode,
+      levels = c("Personal Vehicle", "Public Transit / Bus", "Walk", "Bicycle", "Airplane", "Other")
+    )
+  ) |>
+  filter(
+    !is.na(Income),
+    !is.na(Mode),
+    !is.na(WTTRDFIN),
+    WTTRDFIN > 0
+  )
+
+income_summary <- income_data |>
+  group_by(Income, Mode) |>
+  summarise(
+    Trips = n(),
+    Weighted_Trips = sum(WTTRDFIN),
+    .groups = "drop"
+  ) |>
+  group_by(Income) |>
+  mutate(
+    Percentage = Weighted_Trips / sum(Weighted_Trips) * 100
+  ) |>
+  ungroup()
+
+income_plot <- ggplot(
+  income_summary,
+  aes(x = Income, y = Percentage, fill = Mode)
+) +
+  geom_col(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Transportation Mode Share by Household Income Level",
+    subtitle = "2022 National Household Travel Survey",
+    x = "Household Income Bracket",
+    y = "Weighted Share of Trips",
+    fill = "Transportation Mode",
+    caption = "Source: 2022 NHTS Trip Data"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "bottom"
+  )
+```
+
+```{r}
+#| label: tbl-income-mode
+#| tbl-cap: "Weighted transportation mode distribution by household income level (%)."
+
+# Writer: Lucas Chen
+
+income_summary |>
+  select(Income, Mode, Percentage) |>
+  pivot_wider(
+    names_from = Mode,
+    values_from = Percentage,
+    values_fill = 0
+  ) |>
+  kable(digits = 2)
+```
+
+The descriptive statistics show that personal vehicles dominate
+transportation mode share across all income levels. However, low-income
+households (e.g., \<\$10k) exhibit noticeably higher reliance on public
+transit, walking, & alternative transit modes compared to high-income
+households.
 
 ## Data Visualization
 
-Lucas Chen
+@fig-income-mode illustrates the weighted share of each transportation
+mode across all eleven household income brackets using a 100% stacked
+bar chart.
+
+```{r}
+#| label: fig-income-mode
+#| fig-cap: "Weighted transportation mode share across household income levels in the 2022 NHTS."
+#| fig-alt: "Stacked bar chart showing weighted transportation mode shares across eleven household income brackets."
+#| fig-width: 9
+#| fig-height: 8
+#| out-width: "100%"
+
+# Writer: Lucas Chen
+
+income_plot
+```
 
 ## Interpretation
 
-Lucas Chen
+Personal vehicles account for the largest weighted share of trips across
+every household income bracket (in the USA), generally ranging from 75%
+to over 90% once household income reaches \$10k - 15k & above.
+
+Lower-income households show a noticeable larger share of non-driving
+trips. For example, walking makes up 20%\~ of weighted trips in the
+\<\$10k bracket and 15%\~ in the \$10k - 15k bracket. While Public
+Transit / Bus reaches 10% in the \$10k - 15k bracket and 9% in the
+\<\$10k bracket.
+
+So in contrast, higher-income brackets rely more heavily on a personal
+vehicles, with Public Transit / Bus generally staying below 5% and
+Airplane trips remaining a small fraction of overall daily trips across
+brackets.\
+\
+Overall, household income appears associated with differences in mode
+reliance mainly between lower-income - mid, to higher-income households
+exhibit more vehicle ownership. Still local transit availability and
+urban density likely play major roles as well.
 
 ## Limitations
 
-Lucas Chen
+Some transportation modes such as Airplane and Bicycle have relatively
+few recorded trips in certain income brackets, so small shifts in sample
+counts or survey weights can affect their estimated shares.
+
+Grouping TRPTRANS codes into six broad categories hides differences
+among specific modes.
+
+Because the data set is trip-level rather than person-level, households
+or respondents who take more trips during their 24-hour travel period
+have greater representation in the trip totals.
+
+Finally, these descriptive results show associations across income
+brackets rather than causal effects of income on travel behavior.
 
 # Discussion
 
 not yet
 
-
 Shang Hsuan Huang
 
-Future research could explore how household income, geographic location, and access to public transportation are related to transportation choices. One possible hypothesis is that people living in urban areas are more likely to use public transportation than people living in rural areas.
+Future research could explore how household income, geographic location,
+and access to public transportation are related to transportation
+choices. One possible hypothesis is that people living in urban areas
+are more likely to use public transportation than people living in rural
+areas.
 
+Gui Henn
+
+Insert
+
+Lucas Chen
+
+Comparing mode shares across household income brackets highlights how
+car dependence scales up with income while walking & public transit play
+a larger role in lower-income teirs. Future work could examine how
+income interacts with metropolitan status, household vehicle count, and
+trip purpose (such as commuting versus errands or etc) to better
+understand whether mode differences stem from cost, access, or trip
+distance.
 
 # Conclusion
 
@@ -367,8 +550,8 @@ not yet
 
 ## Shang Hsuan Huang
 
-- Data curation
-- Formal analysis
+- Data Curation
+- Formal Analysis
 - Software
 - Visualization
 - Writing – original draft
@@ -380,25 +563,30 @@ Insert
 
 ## Lucas Chen
 
-Insert
+- Data Curation
+- Formal Analysis
+- Software
+- Visualization
+- Writing – self draft
+- Conclusion
+- Quality Assurance
 
 # Generative AI Disclosure
 
-Shang Hsuan Huang used Grammarly to check grammar
-and improve sentence clarity.
+Shang Hsuan Huang used Grammarly to check grammar and improve sentence
+clarity.
 
-[Gui Henn: Insert your AI disclosure here.]
+\[Gui Henn: Insert your AI disclosure here.\]
 
-[Lucas Chen: Insert your AI disclosure here.]
+Lucas Chen, No AI was used in the process of etymology.
 
 \newpage
 
 # References
 
-Federal Highway Administration. (2022).
-2022 NextGen National Household Travel Survey Core Data,
-U.S. Department of Transportation, Washington, DC.
-Available online: <https://nhts.ornl.gov>.
+Federal Highway Administration. (2022). 2022 NextGen National Household
+Travel Survey Core Data, U.S. Department of Transportation, Washington,
+DC. Available online: <https://nhts.ornl.gov>.
 
 \newpage
 
@@ -518,4 +706,92 @@ Insert your R code
 
 ## Lucas Chen
 
-Insert your R code
+```{r}
+#| echo: true
+#| eval: false
+
+# Writer: Lucas Chen
+
+library(tidyverse)
+library(knitr)
+
+trips <- read_csv("data/tripv2pub.csv.gz")
+
+income_data <- trips |>
+  select(HHFAMINC_IMP, TRPTRANS, WTTRDFIN) |>
+  mutate(
+    HHFAMINC_IMP = as.numeric(HHFAMINC_IMP),
+    TRPTRANS = as.numeric(TRPTRANS),
+    Income = factor(
+      HHFAMINC_IMP,
+      levels = 1:11,
+      labels = c(
+        "<\u00A0$10k", "$10k\u201315k", "$15k\u201325k", "$25k\u201335k", "$35k\u201350k",
+        "$50k\u201375k", "$75k\u2013100k", "$100k\u2013125k", "$125k\u2013150k",
+        "$150k\u2013200k", "$200k+"
+      )
+    ),
+    Mode = case_when(
+      TRPTRANS %in% c(1, 2, 3, 4) ~ "Personal Vehicle",
+      TRPTRANS == 20 ~ "Walk",
+      TRPTRANS == 18 ~ "Bicycle",
+      TRPTRANS %in% c(9, 10, 11, 12, 13, 14, 15) ~ "Public Transit / Bus",
+      TRPTRANS == 16 ~ "Airplane",
+      TRUE ~ "Other"
+    ),
+    Mode = factor(
+      Mode,
+      levels = c("Personal Vehicle", "Public Transit / Bus", "Walk", "Bicycle", "Airplane", "Other")
+    )
+  ) |>
+  filter(
+    !is.na(Income),
+    !is.na(Mode),
+    !is.na(WTTRDFIN),
+    WTTRDFIN > 0
+  )
+
+income_summary <- income_data |>
+  group_by(Income, Mode) |>
+  summarise(
+    Trips = n(),
+    Weighted_Trips = sum(WTTRDFIN),
+    .groups = "drop"
+  ) |>
+  group_by(Income) |>
+  mutate(
+    Percentage = Weighted_Trips / sum(Weighted_Trips) * 100
+  ) |>
+  ungroup()
+
+income_summary |>
+  select(Income, Mode, Percentage) |>
+  pivot_wider(
+    names_from = Mode,
+    values_from = Percentage,
+    values_fill = 0
+  ) |>
+  kable(digits = 2)
+
+income_plot <- ggplot(
+  income_summary,
+  aes(x = Income, y = Percentage, fill = Mode)
+) +
+  geom_col(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Transportation Mode Share by Household Income Level",
+    subtitle = "2022 National Household Travel Survey",
+    x = "Household Income Bracket",
+    y = "Weighted Share of Trips",
+    fill = "Transportation Mode",
+    caption = "Source: 2022 NHTS Trip Data"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "bottom"
+  )
+
+income_plot
+```
