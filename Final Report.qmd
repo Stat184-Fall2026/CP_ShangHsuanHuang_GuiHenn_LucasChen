@@ -321,6 +321,72 @@ single individual may contribute more than one trip.
 
 The results show associations rather than causal relationships.
 
+```{r}
+#| label: gui-setup
+#| include: false
+
+# Writer: Gui Henn
+
+distance_data <- trips |>
+  select(TRPMILES, TRVLCMIN, TRIPMODE, WTTRDFIN) |>
+  mutate(
+    TRPMILES = as.numeric(TRPMILES),
+    TRVLCMIN = as.numeric(TRVLCMIN),
+    TRIPMODE = as.integer(TRIPMODE),
+    Mode = factor(
+      TRIPMODE,
+      levels = 1:7,
+      labels = c(
+        "Driver",
+        "Passenger",
+        "Public Transit",
+        "School Bus",
+        "Walking",
+        "Biking",
+        "Other"
+      )
+    )
+  ) |>
+  filter(
+    !is.na(Mode),
+    TRPMILES > 0,
+    TRVLCMIN > 0,
+    WTTRDFIN > 0
+  )
+
+distance_summary <- distance_data |>
+  group_by(Mode) |>
+  summarise(
+    Trips = n(),
+    Mean_Distance = weighted.mean(TRPMILES, WTTRDFIN),
+    Mean_Duration = weighted.mean(TRVLCMIN, WTTRDFIN),
+    .groups = "drop"
+  )
+
+distance_plot <- ggplot(
+  distance_data,
+  aes(x = TRPMILES, y = TRVLCMIN, color = Mode)
+) +
+  geom_point(alpha = 0.3, size = 1) +
+  geom_smooth(
+    aes(weight = WTTRDFIN),
+    method = "lm",
+    se = FALSE
+  ) +
+  facet_wrap(~ Mode, scales = "free") +
+  labs(
+    title = "Trip Distance and Duration by Transportation Mode",
+    subtitle = "2022 National Household Travel Survey",
+    x = "Trip Distance (Miles)",
+    y = "Trip Duration (Minutes)",
+    caption = "Source: 2022 NHTS Trip Data"
+  ) +
+  theme_classic() +
+  theme(
+    legend.position = "none"
+  )
+```
+
 # Trip Distance and Duration by Transportation Mode
 
 Analysis by Gui Henn
