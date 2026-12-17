@@ -656,7 +656,11 @@ areas.
 
 Gui Henn
 
-Insert
+The results suggest that vehicles in higher-income households generally travel more miles annually than those in lower-income households.
+However, other factors, such as employment status, geographic location, and household vehicle ownership, may also influence annual mileage. 
+Future research could examine how household income and the number of vehicles owned interact to influence driving patterns. 
+One possible hypothesis is that households with more vehicles travel fewer miles per vehicle 
+because their driving is distributed among multiple vehicles.
 
 Lucas Chen
 
