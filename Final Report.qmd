@@ -192,7 +192,17 @@ mode within a racial group.
 
 ## Gui Henn
 
-Gui Henn
+I used the vehicle file from the 2022 National Household Travel Survey
+(`vehv2pub.csv`). Each row represents one vehicle. The analysis uses
+three variables.
+
+- `HHFAMINC` records annual household income in 11 ordered brackets.
+- `ANNMILES` is the estimated number of miles the vehicle travels per year.
+- `WTHHFIN` is the household survey weight.
+
+I excluded records with missing income or mileage and required a
+positive survey weight. I kept valid mileage estimates from 0 to
+200,000, including vehicles that traveled zero miles.
 
 ## Lucas Chen
 
@@ -321,90 +331,73 @@ single individual may contribute more than one trip.
 
 The results show associations rather than causal relationships.
 
-```{r}
-#| label: gui-setup
-#| include: false
-
-# Writer: Gui Henn
-
-distance_data <- trips |>
-  select(TRPMILES, TRVLCMIN, TRIPMODE, WTTRDFIN) |>
-  mutate(
-    TRPMILES = as.numeric(TRPMILES),
-    TRVLCMIN = as.numeric(TRVLCMIN),
-    TRIPMODE = as.integer(TRIPMODE),
-    Mode = factor(
-      TRIPMODE,
-      levels = 1:7,
-      labels = c(
-        "Driver",
-        "Passenger",
-        "Public Transit",
-        "School Bus",
-        "Walking",
-        "Biking",
-        "Other"
-      )
-    )
-  ) |>
-  filter(
-    !is.na(Mode),
-    TRPMILES > 0,
-    TRVLCMIN > 0,
-    WTTRDFIN > 0
-  )
-
-distance_summary <- distance_data |>
-  group_by(Mode) |>
-  summarise(
-    Trips = n(),
-    Mean_Distance = weighted.mean(TRPMILES, WTTRDFIN),
-    Mean_Duration = weighted.mean(TRVLCMIN, WTTRDFIN),
-    .groups = "drop"
-  )
-
-distance_plot <- ggplot(
-  distance_data,
-  aes(x = TRPMILES, y = TRVLCMIN, color = Mode)
-) +
-  geom_point(alpha = 0.3, size = 1) +
-  geom_smooth(
-    aes(weight = WTTRDFIN),
-    method = "lm",
-    se = FALSE
-  ) +
-  facet_wrap(~ Mode, scales = "free") +
-  labs(
-    title = "Trip Distance and Duration by Transportation Mode",
-    subtitle = "2022 National Household Travel Survey",
-    x = "Trip Distance (Miles)",
-    y = "Trip Duration (Minutes)",
-    caption = "Source: 2022 NHTS Trip Data"
-  ) +
-  theme_classic() +
-  theme(
-    legend.position = "none"
-  )
-```
-
-# Trip Distance and Duration by Transportation Mode
+# Household Income and Annual Vehicle Mileage
 
 Analysis by Gui Henn
 
 ## Research Question
 
-How does the relationship between trip distance and trip duration
-vary across transportation modes in the United States?
+Do vehicles in higher-income U.S. households typically travel more
+miles per year than vehicles in lower-income households?
+
+I used the weighted median to describe a typical vehicle because a few
+very high mileage reports can raise the mean. I also calculated the
+weighted mean to see how the two measures compare.
+
+```{r}
+#| label: gui-setup
+#| include: false
+
+# Writer: Gui Henn
+library(tidyverse)
+vehicle_file <- "data/vehv2pub.csv"
+if (!file.exists(vehicle_file)) vehicle_file <- paste0(vehicle_file, ".gz")
+
+income_labels <- c(
+  "Under 10", "10-14", "15-24", "25-34", "35-49", "50-74",
+  "75-99", "100-124", "125-149", "150-199", "200+"
+)
+
+mileage <- read_csv(vehicle_file, show_col_types = FALSE) |>
+  mutate(income_code = as.integer(HHFAMINC)) |>
+  filter(income_code %in% 1:11, between(ANNMILES, 0, 200000),
+         WTHHFIN > 0) |>
+  mutate(Income = factor(income_code, levels = 1:11,
+                         labels = income_labels, ordered = TRUE))
+
+# Sort each bracket by mileage. The weighted median is the first
+# mileage at which cumulative weight reaches half the total weight.
+mileage_summary <- mileage |>
+  arrange(Income, ANNMILES) |>
+  group_by(Income) |>
+  summarise(
+    Vehicles = n(),
+    Median = ANNMILES[which(cumsum(WTHHFIN) >= sum(WTHHFIN) / 2)[1]],
+    Mean = weighted.mean(ANNMILES, WTHHFIN),
+    Above_50k = sum(ANNMILES > 50000),
+    .groups = "drop"
+  )
+```
 
 ## Descriptive Statistics
 
-@tbl-distance-duration presents the number of recorded trips,
-weighted mean trip distance, and weighted mean trip duration
-for each transportation mode.
+@tbl-mileage includes all 14,279 vehicles with valid responses. The
+vehicle counts are unweighted. The median and mean use the household
+survey weight. Income labels show thousands of dollars, so 50-74
+represents households earning $50,000 to $74,999.
 
 ```{r}
-#| label: tbl-distance-duration
-#| tbl-cap: "Weighted mean trip distance and duration by transportation mode."
+#| label: tbl-mileage
+#| tbl-cap: "Annual miles per vehicle by household income. The last column counts vehicles above the scatterplot limit."
+
+knitr::kable(
+  mileage_summary,
+  digits = 0,
+  format.args = list(big.mark = ","),
+  col.names = c("Income (000s)", "Vehicles", "Weighted median",
+                "Weighted mean", "Over 50,000")
+)
+```
 
 # Writer: Gui Henn
 
@@ -422,41 +415,61 @@ distance_summary |>
 
 ## Data Visualization
 
-@fig-distance-duration illustrates the relationship between
-trip distance and trip duration across seven transportation
-modes. Each point represents an individual trip, and each
-regression line represents the estimated weighted linear
-relationship between the two variables.
+Each dot in @fig-mileage represents one vehicle. The survey reports
+income in brackets, so I spread the points slightly across each bracket
+to make overlapping observations easier to see. A point's horizontal
+position within a bracket has no dollar value.
 
 ```{r}
-#| label: fig-distance-duration
-#| fig-cap: "Relationship between trip distance and duration by transportation mode in the 2022 NHTS."
-#| fig-alt: "Seven scatterplots showing trip distance in miles and trip duration in minutes with fitted regression lines."
-#| fig-width: 10
-#| fig-height: 8
+#| label: fig-mileage
+#| fig-cap: "Annual mileage by household income for the 13,655 vehicles reporting 0 to 50,000 miles. The table includes the 624 vehicles above this range."
+#| fig-alt: "Eleven groups of blue dots show annual mileage by income bracket. All groups overlap, with most points below 20,000 miles."
+#| fig-width: 9
+#| fig-height: 5.6
 #| out-width: "100%"
 
-# Writer: Gui Henn
+set.seed(184)
+mileage_plot <- ggplot(mileage, aes(x = Income, y = ANNMILES)) +
+  geom_jitter(width = 0.2, height = 0, alpha = 0.3, color = "steelblue") +
+  labs(title = "Annual Vehicle Mileage by Household Income",
+       subtitle = "2022 National Household Travel Survey",
+       x = "Household Income (Thousands of Dollars)",
+       y = "Annual Mileage (Miles)",
+       caption = "Source: 2022 NHTS Vehicle Data") +
+  theme_classic() +
+  coord_cartesian(ylim = c(0, 50000), expand = FALSE) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
-distance_plot
+mileage_plot
 ```
 
 ## Interpretation
 
-Gui Henn
+Vehicles in higher-income households generally had higher median
+annual mileage. The weighted median rose from 4,000 miles for households
+earning under $10,000 to 6,000 miles for those earning $50,000 to
+$74,999. It reached 8,000 miles in each of the three highest income
+brackets. The increase was uneven, and vehicles from every bracket
+covered many of the same distances.
+
+The weighted means suggest a different pattern. In the lowest income
+bracket, 32 of 272 vehicles reported at least 100,000 miles for the
+year. These reports helped push the weighted mean to 31,385 miles,
+nearly eight times the median. This difference shows why the median
+is more useful for answering the question about typical mileage.
 
 ## Limitations
 
-Trip duration may be influenced by factors such as traffic
-congestion, weather conditions, geographic location, and time
-of day. These factors were not included in this analysis.
+The scatterplot shows 95.6% of the vehicles. The 624 reports above
+50,000 miles are outside the view, so the graph alone cannot explain
+the high means in @tbl-mileage. Mileage is self-reported, and we
+cannot tell whether unusually high values reflect heavy use or
+reporting errors.
 
-Additionally, the survey relies on self-reported travel
-information, which may introduce reporting errors. Extreme
-trip distances and durations may also influence regression lines.
-
-Each scatterplot uses different axis scales, which should be
-considered when comparing transportation modes.
+A household with several vehicles contributes several records.
+Households without vehicles are absent. This analysis describes
+mileage per vehicle and cannot establish that higher household income
+causes people to drive farther.
 
 # Transportation Mode by Household Income
 
