@@ -702,7 +702,7 @@ Insert
 Shang Hsuan Huang used Grammarly to check grammar and improve sentence
 clarity.
 
-\[Gui Henn: Insert your AI disclosure here.\]
+Gui Henn, LLMs were used to research ggplot function defaults and how to change them. Code was hand written.
 
 Lucas Chen, No AI was used in the process of etymology.
 
