@@ -826,7 +826,111 @@ travel_plot
 
 ## Gui Henn
 
-Insert your R code
+```{r}
+#| echo: true
+#| eval: false
+
+# Lead Writer: Gui Henn
+
+library(tidyverse)
+library(knitr)
+
+# Data
+vehicles <- read_csv("data/vehv2pub.csv")
+
+# Data Wrangling
+mileage <- vehicles |>
+  select(HHFAMINC, ANNMILES, WTHHFIN) |>
+  mutate(
+    HHFAMINC = as.integer(HHFAMINC),
+    ANNMILES = as.numeric(ANNMILES),
+    Income = factor(
+      HHFAMINC,
+      levels = 1:11,
+      labels = c(
+        "Under 10",
+        "10-14",
+        "15-24",
+        "25-34",
+        "35-49",
+        "50-74",
+        "75-99",
+        "100-124",
+        "125-149",
+        "150-199",
+        "200+"
+      ),
+      ordered = TRUE
+    )
+  ) |>
+  filter(
+    !is.na(Income),
+    !is.na(ANNMILES),
+    !is.na(WTHHFIN),
+    ANNMILES >= 0,
+    ANNMILES <= 200000,
+    WTHHFIN > 0
+  )
+
+# Weighted Statistics
+mileage_summary <- mileage |>
+  arrange(Income, ANNMILES) |>
+  group_by(Income) |>
+  summarise(
+    Vehicles = n(),
+    Median = ANNMILES[
+      which(cumsum(WTHHFIN) >= sum(WTHHFIN) / 2)[1]
+    ],
+    Mean = weighted.mean(ANNMILES, WTHHFIN),
+    Above_50k = sum(ANNMILES > 50000),
+    .groups = "drop"
+  )
+
+# Summary Table
+mileage_summary |>
+  kable(
+    digits = 0,
+    format.args = list(big.mark = ","),
+    col.names = c(
+      "Income (000s)",
+      "Vehicles",
+      "Weighted Median",
+      "Weighted Mean",
+      "Over 50,000"
+    )
+  )
+
+# Data Visualization
+set.seed(184)
+
+mileage_plot <- ggplot(
+  mileage,
+  aes(x = Income, y = ANNMILES)
+) +
+  geom_jitter(
+    width = 0.2,
+    height = 0,
+    alpha = 0.3,
+    color = "steelblue"
+  ) +
+  coord_cartesian(
+    ylim = c(0, 50000),
+    expand = FALSE
+  ) +
+  labs(
+    title = "Annual Vehicle Mileage by Household Income",
+    subtitle = "2022 National Household Travel Survey",
+    x = "Household Income (Thousands of Dollars)",
+    y = "Annual Mileage (Miles)",
+    caption = "Source: 2022 NHTS Vehicle Data"
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+
+mileage_plot
+```
 
 \newpage
 
