@@ -399,20 +399,6 @@ knitr::kable(
 )
 ```
 
-# Writer: Gui Henn
-
-distance_summary |>
-  kable(
-    digits = 2,
-    col.names = c(
-      "Transportation Mode",
-      "Trips",
-      "Mean Distance (Miles)",
-      "Mean Duration (Minutes)"
-    )
-  )
-```
-
 ## Data Visualization
 
 Each dot in @fig-mileage represents one vehicle. The survey reports
