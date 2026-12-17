@@ -387,11 +387,11 @@ of day. These factors were not included in this analysis.
 
 Additionally, the survey relies on self-reported travel
 information, which may introduce reporting errors. Extreme
-trip distances and durations may also influence the fitted
-regression lines.
+trip distances and durations may also influence regression lines.
 
 Each scatterplot uses different axis scales, which should be
 considered when comparing transportation modes.
+
 # Transportation Mode by Household Income
 
 Analysis by Lucas Chen
