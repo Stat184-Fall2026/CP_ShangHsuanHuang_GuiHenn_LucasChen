@@ -24,7 +24,7 @@ editor:
 #| include: false
 
 # Writer: Shang Hsuan Huang
-# Reviewer: Pending
+# Reviewer: Lucas
 # Style Guide: https://style.tidyverse.org/
 
 library(tidyverse)
@@ -192,7 +192,18 @@ mode within a racial group.
 
 ## Gui Henn
 
-Gui Henn
+I used the vehicle file from the 2022 National Household Travel Survey
+(`vehv2pub.csv`). Each row represents one vehicle. The analysis uses
+three variables.
+
+- `HHFAMINC` records annual household income in 11 ordered brackets.
+- `ANNMILES` is the estimated number of miles the vehicle travels per
+  year.
+- `WTHHFIN` is the household survey weight.
+
+I excluded records with missing income or mileage and required a
+positive survey weight. I kept valid mileage estimates from 0 to
+200,000, including vehicles that traveled zero miles.
 
 ## Lucas Chen
 
@@ -321,29 +332,130 @@ single individual may contribute more than one trip.
 
 The results show associations rather than causal relationships.
 
-# Analysis 2
+# Household Income and Annual Vehicle Mileage
 
 Analysis by Gui Henn
 
 ## Research Question
 
-Gui Henn
+Do vehicles in higher-income U.S. households typically travel more miles
+per year than vehicles in lower-income households?
+
+I used the weighted median to describe a typical vehicle because a few
+very high mileage reports can raise the mean. I also calculated the
+weighted mean to see how the two measures compare.
+
+```{r}
+#| label: gui-setup
+#| include: false
+
+# Writer: Gui Henn
+library(tidyverse)
+vehicle_file <- "data/vehv2pub.csv"
+if (!file.exists(vehicle_file)) vehicle_file <- paste0(vehicle_file, ".gz")
+
+income_labels <- c(
+  "Under 10", "10-14", "15-24", "25-34", "35-49", "50-74",
+  "75-99", "100-124", "125-149", "150-199", "200+"
+)
+
+mileage <- read_csv(vehicle_file, show_col_types = FALSE) |>
+  mutate(income_code = as.integer(HHFAMINC)) |>
+  filter(income_code %in% 1:11, between(ANNMILES, 0, 200000),
+         WTHHFIN > 0) |>
+  mutate(Income = factor(income_code, levels = 1:11,
+                         labels = income_labels, ordered = TRUE))
+
+# Sort each bracket by mileage. The weighted median is the first
+# mileage at which cumulative weight reaches half the total weight.
+mileage_summary <- mileage |>
+  arrange(Income, ANNMILES) |>
+  group_by(Income) |>
+  summarise(
+    Vehicles = n(),
+    Median = ANNMILES[which(cumsum(WTHHFIN) >= sum(WTHHFIN) / 2)[1]],
+    Mean = weighted.mean(ANNMILES, WTHHFIN),
+    Above_50k = sum(ANNMILES > 50000),
+    .groups = "drop"
+  )
+```
 
 ## Descriptive Statistics
 
-Gui Henn
+@tbl-mileage includes all 14,279 vehicles with valid responses. The
+vehicle counts are unweighted. The median and mean use the household
+survey weight. Income labels show thousands of dollars, so 50-74
+represents households earning \$50,000 to \$74,999.
+
+```{r}
+#| label: tbl-mileage
+#| tbl-cap: "Annual miles per vehicle by household income. The last column counts vehicles above the scatterplot limit."
+
+knitr::kable(
+  mileage_summary,
+  digits = 0,
+  format.args = list(big.mark = ","),
+  col.names = c("Income (000s)", "Vehicles", "Weighted median",
+                "Weighted mean", "Over 50,000")
+)
+```
 
 ## Data Visualization
 
-Gui Henn
+Each dot in @fig-mileage represents one vehicle. The survey reports
+income in brackets, so I spread the points slightly across each bracket
+to make overlapping observations easier to see. A point's horizontal
+position within a bracket has no dollar value.
+
+```{r}
+#| label: fig-mileage
+#| fig-cap: "Annual mileage by household income for the 13,655 vehicles reporting 0 to 50,000 miles. The table includes the 624 vehicles above this range."
+#| fig-alt: "Eleven groups of blue dots show annual mileage by income bracket. All groups overlap, with most points below 20,000 miles."
+#| fig-width: 9
+#| fig-height: 5.6
+#| out-width: "100%"
+
+set.seed(184)
+mileage_plot <- ggplot(mileage, aes(x = Income, y = ANNMILES)) +
+  geom_jitter(width = 0.2, height = 0, alpha = 0.3, color = "steelblue") +
+  labs(title = "Annual Vehicle Mileage by Household Income",
+       subtitle = "2022 National Household Travel Survey",
+       x = "Household Income (Thousands of Dollars)",
+       y = "Annual Mileage (Miles)",
+       caption = "Source: 2022 NHTS Vehicle Data") +
+  theme_classic() +
+  coord_cartesian(ylim = c(0, 50000), expand = FALSE) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+mileage_plot
+```
 
 ## Interpretation
 
-Gui Henn
+Vehicles in higher-income households generally had higher median annual
+mileage. The weighted median rose from 4,000 miles for households
+earning under \$10,000 to 6,000 miles for those earning \$50,000 to
+\$74,999. It reached 8,000 miles in each of the three highest income
+brackets. The increase was uneven, and vehicles from every bracket
+covered many of the same distances.
+
+The weighted means suggest a different pattern. In the lowest income
+bracket, 32 of 272 vehicles reported at least 100,000 miles for the
+year. These reports helped push the weighted mean to 31,385 miles,
+nearly eight times the median. This difference shows why the median is
+more useful for answering the question about typical mileage.
 
 ## Limitations
 
-Gui Henn
+The scatterplot shows 95.6% of the vehicles. The 624 reports above
+50,000 miles are outside the view, so the graph alone cannot explain the
+high means in @tbl-mileage. Mileage is self-reported, and we cannot tell
+whether unusually high values reflect heavy use or reporting errors.
+
+A household with several vehicles contributes several records.
+Households without vehicles are absent. This analysis describes mileage
+per vehicle and cannot establish that higher household income causes
+people to drive farther.
 
 # Transportation Mode by Household Income
 
@@ -366,7 +478,7 @@ transportation modes across eleven household income brackets.
 ```{r}
 
 # Writer: Lucas Chen
-# Reviewer: Pending
+# Reviewer: Shang Hsuan Huang
 # Style Guide: https://style.tidyverse.org/
 
 income_data <- trips |>
@@ -484,10 +596,10 @@ Personal vehicles account for the largest weighted share of trips across
 every household income bracket (in the USA), generally ranging from 75%
 to over 90% once household income reaches \$10k - 15k & above.
 
-Lower-income households show a noticeable larger share of non-driving
+Lower-income households show a noticeably larger share of non-driving
 trips. For example, walking makes up 20%\~ of weighted trips in the
 \<\$10k bracket and 15%\~ in the \$10k - 15k bracket. While Public
-Transit / Bus reaches 10% in the \$10k - 15k bracket and 9% in the
+Transit / Bus reaches 10.00% in the \$10k - 15k bracket and 9% in the
 \<\$10k bracket.
 
 So in contrast, higher-income brackets rely more heavily on a personal
@@ -518,7 +630,17 @@ brackets rather than causal effects of income on travel behavior.
 
 # Discussion
 
-not yet
+Across all three analyses of the 2022 NHTS data, personal vehicles
+remain the spine of U.S. daily travel; however, how heavily households
+rely on them & how far they drive-varies systematically with demographic
+and economic characteristics. Together, the findings show that race and
+household income are closely tied to differences in transit use,
+walking, and annual vehicle mileage. Because all three exploratory
+analyses rely on observational, cross-sectional data, they highlight the
+meaningful patterns rather than causal relationships, and shared
+confounding factors like urban density, transit access, and vehicle
+ownership. These are likely to warrant closer investigation in future
+modeling.
 
 Shang Hsuan Huang
 
@@ -530,7 +652,14 @@ areas.
 
 Gui Henn
 
-Insert
+The results suggest that vehicles in higher-income households generally
+travel more miles annually than those in lower-income households.
+However, other factors, such as employment status, geographic location,
+and household vehicle ownership, may also influence annual mileage.
+Future research could examine how household income and the number of
+vehicles owned interact to influence driving patterns. One possible
+hypothesis is that households with more vehicles travel fewer miles per
+vehicle because their driving is distributed among multiple vehicles.
 
 Lucas Chen
 
@@ -544,7 +673,32 @@ distance.
 
 # Conclusion
 
-not yet
+This exploratory analysis of the 2022 National Household Travel Survey
+examined how household travel behavior varies across racial groups and
+income levels in the United States.
+
+1.  Transportation Mode by Race: Driving is the most common travel mode
+    across all racial groups, led by White respondents (64.99%) and
+    lowest among American Indian / Alaska Native respondents (50.37%).
+    Public transit and walking shares are noticeably higher among Black
+    or African American and Asian respondents.
+2.  Annual Vehicle Mileage by Household Income: Higher-income households
+    generally report greater typical annual mileage per vehicle, with
+    the weighted median rising from 4,000 miles for households earning
+    under \$10,000 to 8,000 miles in the top three income brackets, even
+    though extreme high-mileage reports skew the weighted means upward.
+3.  Transportation Mode by Household Income: Personal vehicles dominate
+    across every income tier, climbing from lower shares in the \<\$10k
+    bracket to roughly 75%–90%+ once income reaches \$10k–15k and above.
+    Lower-income households rely substantially more on walking and
+    public transit / bus for daily trips.
+
+Overall, these results underscore that everyday mobility in the United
+States is overwhelmingly "car", while also revealing clear differences
+in alternative mode use and driving distance across communities.
+Incorporating geographic context, household vehicle counts, and trip
+purpose in future work can help explain what motivation these patterns
+and support more equitable transportation planning.
 
 # Author Contributions
 
@@ -559,7 +713,11 @@ not yet
 
 ## Gui Henn
 
-Insert
+- Data Curation
+- Formal Analysis
+- Software
+- Visualization
+- Writing – original draft
 
 ## Lucas Chen
 
@@ -576,7 +734,8 @@ Insert
 Shang Hsuan Huang used Grammarly to check grammar and improve sentence
 clarity.
 
-\[Gui Henn: Insert your AI disclosure here.\]
+Gui Henn, LLMs were used to research ggplot function defaults and how to
+change them. Code was hand written.
 
 Lucas Chen, No AI was used in the process of etymology.
 
@@ -700,7 +859,109 @@ travel_plot
 
 ## Gui Henn
 
-Insert your R code
+```{r}
+#| echo: true
+#| eval: false
+
+library(tidyverse)
+library(knitr)
+
+# Data
+vehicles <- read_csv("data/vehv2pub.csv")
+
+# Data Wrangling
+mileage <- vehicles |>
+  select(HHFAMINC, ANNMILES, WTHHFIN) |>
+  mutate(
+    HHFAMINC = as.integer(HHFAMINC),
+    ANNMILES = as.numeric(ANNMILES),
+    Income = factor(
+      HHFAMINC,
+      levels = 1:11,
+      labels = c(
+        "Under 10",
+        "10-14",
+        "15-24",
+        "25-34",
+        "35-49",
+        "50-74",
+        "75-99",
+        "100-124",
+        "125-149",
+        "150-199",
+        "200+"
+      ),
+      ordered = TRUE
+    )
+  ) |>
+  filter(
+    !is.na(Income),
+    !is.na(ANNMILES),
+    !is.na(WTHHFIN),
+    ANNMILES >= 0,
+    ANNMILES <= 200000,
+    WTHHFIN > 0
+  )
+
+# Weighted Statistics
+mileage_summary <- mileage |>
+  arrange(Income, ANNMILES) |>
+  group_by(Income) |>
+  summarise(
+    Vehicles = n(),
+    Median = ANNMILES[
+      which(cumsum(WTHHFIN) >= sum(WTHHFIN) / 2)[1]
+    ],
+    Mean = weighted.mean(ANNMILES, WTHHFIN),
+    Above_50k = sum(ANNMILES > 50000),
+    .groups = "drop"
+  )
+
+# Summary Table
+mileage_summary |>
+  kable(
+    digits = 0,
+    format.args = list(big.mark = ","),
+    col.names = c(
+      "Income (000s)",
+      "Vehicles",
+      "Weighted Median",
+      "Weighted Mean",
+      "Over 50,000"
+    )
+  )
+
+# Data Visualization
+set.seed(184)
+
+mileage_plot <- ggplot(
+  mileage,
+  aes(x = Income, y = ANNMILES)
+) +
+  geom_jitter(
+    width = 0.2,
+    height = 0,
+    alpha = 0.3,
+    color = "steelblue"
+  ) +
+  coord_cartesian(
+    ylim = c(0, 50000),
+    expand = FALSE
+  ) +
+  labs(
+    title = "Annual Vehicle Mileage by Household Income",
+    subtitle = "2022 National Household Travel Survey",
+    x = "Household Income (Thousands of Dollars)",
+    y = "Annual Mileage (Miles)",
+    caption = "Source: 2022 NHTS Vehicle Data"
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+
+mileage_plot
+```
 
 \newpage
 
