@@ -321,21 +321,59 @@ single individual may contribute more than one trip.
 
 The results show associations rather than causal relationships.
 
-# Analysis 2
+# Trip Distance and Duration by Transportation Mode
 
 Analysis by Gui Henn
 
 ## Research Question
 
-Gui Henn
+How does the relationship between trip distance and trip duration
+vary across transportation modes in the United States?
 
 ## Descriptive Statistics
 
-Gui Henn
+@tbl-distance-duration presents the number of recorded trips,
+weighted mean trip distance, and weighted mean trip duration
+for each transportation mode.
+
+```{r}
+#| label: tbl-distance-duration
+#| tbl-cap: "Weighted mean trip distance and duration by transportation mode."
+
+# Writer: Gui Henn
+
+distance_summary |>
+  kable(
+    digits = 2,
+    col.names = c(
+      "Transportation Mode",
+      "Trips",
+      "Mean Distance (Miles)",
+      "Mean Duration (Minutes)"
+    )
+  )
+```
 
 ## Data Visualization
 
-Gui Henn
+@fig-distance-duration illustrates the relationship between
+trip distance and trip duration across seven transportation
+modes. Each point represents an individual trip, and each
+regression line represents the estimated weighted linear
+relationship between the two variables.
+
+```{r}
+#| label: fig-distance-duration
+#| fig-cap: "Relationship between trip distance and duration by transportation mode in the 2022 NHTS."
+#| fig-alt: "Seven scatterplots showing trip distance in miles and trip duration in minutes with fitted regression lines."
+#| fig-width: 10
+#| fig-height: 8
+#| out-width: "100%"
+
+# Writer: Gui Henn
+
+distance_plot
+```
 
 ## Interpretation
 
@@ -343,8 +381,17 @@ Gui Henn
 
 ## Limitations
 
-Gui Henn
+Trip duration may be influenced by factors such as traffic
+congestion, weather conditions, geographic location, and time
+of day. These factors were not included in this analysis.
 
+Additionally, the survey relies on self-reported travel
+information, which may introduce reporting errors. Extreme
+trip distances and durations may also influence the fitted
+regression lines.
+
+Each scatterplot uses different axis scales, which should be
+considered when comparing transportation modes.
 # Transportation Mode by Household Income
 
 Analysis by Lucas Chen
