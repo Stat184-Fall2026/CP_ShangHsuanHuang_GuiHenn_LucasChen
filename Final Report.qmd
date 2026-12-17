@@ -675,7 +675,11 @@ not yet
 
 ## Gui Henn
 
-Insert
+- Data Curation
+- Formal Analysis
+- Software
+- Visualization
+- Writing – self draft
 
 ## Lucas Chen
 
